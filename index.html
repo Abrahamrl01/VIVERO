@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivero Comunitario - La Primavera</title>
+    <style>
+        /* --- ESTILOS DE BASE --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Times New Roman', Times, serif;
+            overflow: hidden;
+            background-color: #1a1a1a;
+        }
+
+        .page-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('fondo-vivero.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .logo-placeholder {
+            width: 50px;
+            height: 50px;
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-weight: bold;
+            font-size: 1rem;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        /* --- ÁREA CENTRAL --- */
+        .hero-section {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: opacity 0.4s ease;
+        }
+
+        .hero-title { font-size: 4rem; margin: 0; }
+        .hero-subtitle {
+            background-color: rgba(74, 120, 86, 0.8);
+            padding: 8px 25px;
+            border-radius: 5px;
+            font-size: 1.3rem;
+            margin-top: 10px;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        .nav-tabs {
+            display: flex;
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 22px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            border: none;
+            text-transform: uppercase;
+        }
+
+        .nav-tab.historia { background: linear-gradient(135deg, #2d4f37 0%, #3d6347 100%); }
+        .nav-tab.timeline { background: linear-gradient(135deg, #6c8a30 0%, #7d9e3d 100%); }
+        .nav-tab.testimonios { background: linear-gradient(135deg, #71553c 0%, #8b6b4e 100%); }
+        .nav-tab.donar { background: linear-gradient(135deg, #b09149 0%, #c4a55d 100%); }
+
+        .nav-tab:hover { filter: brightness(1.2); transform: translateY(-5px); }
+        .nav-tab.active { transform: translateY(-10px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 101; }
+
+        /* --- CONTENEDORES DE CONTENIDO --- */
+        .content-panel-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            display: none;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            overflow-y: auto;
+            padding-bottom: 120px;
+        }
+
+        .content-panel-overlay.show { display: block; opacity: 1; }
+
+        .content-panel {
+            max-width: 850px;
+            margin: 60px auto;
+            padding: 40px;
+            color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            text-shadow: none;
+        }
+
+        /* --- ESTILOS DE HISTORIA --- */
+        .historia-row { display: flex; align-items: center; gap: 40px; margin-bottom: 60px; }
+        .historia-row.reverse { flex-direction: row-reverse; }
+        .historia-text { flex: 1; }
+        .historia-text p { font-size: 1.1rem; line-height: 1.8; margin-bottom: 15px; color: #e0e0e0; }
+        .visual-box {
+            flex: 0.8; height: 220px; background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(196, 165, 93, 0.4); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center; font-size: 4rem;
+        }
+
+        .stats-container {
+            display: flex; justify-content: space-around;
+            background: rgba(74, 120, 86, 0.2); padding: 30px;
+            border-radius: 20px; border: 1px solid rgba(196, 165, 93, 0.2);
+        }
+        .stat-num { display: block; font-size: 2.5rem; font-weight: bold; color: #c4a55d; }
+
+        /* --- ESTILOS DE TIMELINE --- */
+        .timeline-container { position: relative; max-width: 700px; margin: 0 auto; padding: 20px 0; }
+        .timeline-container::after {
+            content: ''; position: absolute; width: 4px; background-color: #4A7856;
+            top: 0; bottom: 0; left: 50%; margin-left: -2px;
+        }
+        .timeline-event { padding: 10px 40px; position: relative; width: 50%; box-sizing: border-box; }
+        .timeline-event:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-event:nth-child(even) { left: 50%; text-align: left; }
+        .timeline-event::after {
+            content: ''; position: absolute; width: 18px; height: 18px;
+            background-color: #8B5A2B; border: 4px solid #fff;
+            top: 20px; right: -11px; border-radius: 50%; z-index: 1;
+        }
+        .timeline-event:nth-child(even)::after { left: -11px; }
+        .timeline-date { font-size: 1.5rem; font-weight: bold; color: #c4a55d; }
+        .timeline-content { background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(74, 120, 86, 0.3); }
+
+        .hide-hero .hero-section { opacity: 0; pointer-events: none; }
+
+        @media (max-width: 768px) {
+            .historia-row, .historia-row.reverse { flex-direction: column; text-align: center; }
+            .timeline-container::after { left: 31px; }
+            .timeline-event { width: 100%; left: 0 !important; padding-left: 70px; text-align: left !important; }
+            .timeline-event::after { left: 21px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainContainer" class="page-container">
+        
+        <header onclick="window.location.reload()" style="cursor:pointer">
+            <div class="logo-placeholder">🌱</div>
+            <div class="logo-text">VIVERO COMUNITARIO<br>LA PRIMAVERA</div>
+        </header>
+
+        <section class="hero-section">
+            <h1 class="hero-title">Nuestra Historia</h1>
+            <span class="hero-subtitle">El Renacer de la Tierra</span>
+        </section>
+
+        <div id="panelHistoria" class="content-panel-overlay">
+            <div class="content-panel">
+                <div style="text-align: center; margin-bottom: 50px;">
+                    <h2 style="font-size: 3rem; color: #c4a55d; border:none; margin-bottom: 10px;">Crónicas de La Primavera</h2>
+                    <div style="width: 100px; height: 4px; background: #4a7856; margin: 0 auto;"></div>
+                </div>
+
+                <div class="historia-row">
+                    <div class="historia-text">
+                        <h3 style="color: #6B8E23;">1. El Llamado del Bosque</h3>
+                        <p>A mediados de los años 90, los parajes de <strong>San Pablo Oztotepec</strong> enfrentaban una crisis silenciosa. La tala inmoderada amenazaba con convertir nuestros bosques en desiertos de piedra.</p>
+                        <p>Fue entonces cuando un grupo de comuneros fundó el <strong>Vivero La Primavera</strong> para recuperar la identidad de un pueblo que vive en armonía con la montaña.</p>
+                    </div>
+                    <div class="visual-box">🌄</div>
+                </div>
+
+                <div class="historia-row reverse">
+                    <div class="historia-text">
+                        <h3 style="color: #6B8E23;">2. Guardianes del Oyamel</h3>
+                        <p>El <strong>Oyamel (Abies religiosa)</strong> es sagrado. Estos árboles son los "atrapanieblas" naturales que recargan los acuíferos de la Ciudad de México.</p>
+                        <p>En el vivero seleccionamos los mejores conos en las partes más altas para asegurar que la genética de nuestras plantas sea resistente al cambio climático.</p>
+                    </div>
+                    <div class="visual-box">🌲</div>
+                </div>
+
+                <div class="historia-row">
+                    <div class="historia-text">
+                        <h3 style="color: #6B8E23;">3. Tejido Social</h3>
+                        <p>Somos un aula viva. Generamos empleos verdes para familias locales e integramos a jóvenes en brigadas de protección forestal.</p>
+                        <p>La digitalización de 2026 con sensores de precisión busca dar mejores herramientas a los brigadistas para que ni una semilla se pierda.</p>
+                    </div>
+                    <div class="visual-box">🤝</div>
+                </div>
+
+                <div class="stats-container">
+                    <div style="text-align:center"><span class="stat-num">+25k</span><span style="font-size:0.8rem">Árboles</span></div>
+                    <div style="text-align:center"><span class="stat-num">30</span><span style="font-size:0.8rem">Años</span></div>
+                    <div style="text-align:center"><span class="stat-num">100%</span><span style="font-size:0.8rem">Nativo</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panelTimeline" class="content-panel-overlay">
+            <div class="content-panel">
+                <h2 style="text-align: center;">Nuestra Trayectoria</h2>
+                <div class="timeline-container">
+                    <div class="timeline-event">
+                        <div class="timeline-date">1995</div>
+                        <div class="timeline-content"><h3>Fundación</h3><p>Inicio del rescate de tierras comunitarias.</p></div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-date">2010</div>
+                        <div class="timeline-content"><h3>Reconocimiento</h3><p>Proveedor principal de plantas forestales en la zona.</p></div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-date">2026</div>
+                        <div class="timeline-content"><h3>Renacer Digital</h3><p>Uso de tecnología MQTT y sensores de humedad.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       <div id="panelTestimonios" class="content-panel-overlay">
+    <div class="content-panel">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h2 style="font-size: 3rem; color: #c4a55d; border:none; margin-bottom: 10px;">Voces de la Montaña</h2>
+            <div style="width: 120px; height: 4px; background: #4a7856; margin: 0 auto;"></div>
+            <p style="margin-top: 15px; font-style: italic; opacity: 0.8;">"Historias de quienes cuidan el corazón verde de San Pablo Oztotepec"</p>
+        </div>
+
+        <div class="testimonios-grid">
+            <div class="testimonio-card">
+                <div class="user-info">
+                    <div class="user-avatar">👴</div>
+                    <div>
+                        <h4 style="margin:0; color:#c4a55d;">Don Juan</h4>
+                        <small style="color:#6B8E23; font-weight:bold;">FUNDADOR</small>
+                    </div>
+                </div>
+                <div class="user-quote">
+                    "El vivero es mi vida entera. Cuando empezamos en el 95, mucha gente no creía que estas tierras pudieran volver a ser bosque. Ver ahora a los jóvenes usar sensores para cuidar mis Oyameles me llena de orgullo."
+                </div>
+                <button class="play-btn">▶ Escuchar Entrevista</button>
+            </div>
+
+            <div class="testimonio-card">
+                <div class="user-info">
+                    <div class="user-avatar">👩‍🌾</div>
+                    <div>
+                        <h4 style="margin:0; color:#c4a55d;">María</h4>
+                        <small style="color:#6B8E23; font-weight:bold;">BRIGADISTA</small>
+                    </div>
+                </div>
+                <div class="user-quote">
+                    "Ser brigadista en La Primavera es una responsabilidad sagrada. No solo plantamos; vigilamos el bosque contra incendios y plagas. La tecnología que estamos instalando nos permite reaccionar más rápido."
+                </div>
+                <button class="play-btn">▶ Ver Documental</button>
+            </div>
+
+            <div class="testimonio-card">
+                <div class="user-info">
+                    <div class="user-avatar">🧑‍🔬</div>
+                    <div>
+                        <h4 style="margin:0; color:#c4a55d;">Carlos</h4>
+                        <small style="color:#6B8E23; font-weight:bold;">VOLUNTARIO UNIVERSITARIO</small>
+                    </div>
+                </div>
+                <div class="user-quote">
+                    "Vine por un proyecto de la universidad y me quedé por la comunidad. Es increíble cómo el conocimiento tradicional de Don Juan se combina con los sistemas de monitoreo digital que estamos programando."
+                </div>
+                <button class="play-btn">▶ Leer más</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- ESTILOS PARA LOS TESTIMONIOS --- */
+.testimonios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.testimonio-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(196, 165, 93, 0.2);
+    padding: 30px;
+    border-radius: 20px;
+    transition: transform 0.3s ease, background 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.testimonio-card:hover {
+    transform: translateY(-8px);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #c4a55d;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    background: rgba(74, 120, 86, 0.3);
+    border: 2px solid #c4a55d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.user-quote {
+    font-style: italic;
+    line-height: 1.6;
+    color: #e0e0e0;
+    margin-bottom: 25px;
+    position: relative;
+    flex-grow: 1;
+}
+
+.user-quote::before {
+    content: '"';
+    font-size: 4rem;
+    color: rgba(196, 165, 93, 0.3);
+    position: absolute;
+    top: -20px;
+    left: -10px;
+    font-family: serif;
+}
+
+.play-btn {
+    background: transparent;
+    border: 1px solid #c4a55d;
+    color: #c4a55d;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.play-btn:hover {
+    background: #c4a55d;
+    color: white;
+}
+</style>
+        <div id="panelDonar" class="content-panel-overlay">
+    <div class="content-panel">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h2 style="font-size: 3.5rem; color: #c4a55d; border:none; margin-bottom: 10px;">Sembrando el Futuro</h2>
+            <div style="width: 150px; height: 4px; background: #4a7856; margin: 0 auto;"></div>
+            <p style="margin-top: 20px; font-size: 1.2rem; opacity: 0.9;">Tu apoyo directo permite que San Pablo Oztotepec siga respirando.</p>
+        </div>
+
+        <div class="donar-grid">
+            <div class="donar-card">
+                <div class="donar-icon">🤝</div>
+                <h3>Manos a la Obra</h3>
+                <p>Únete a nuestras brigadas de reforestación los fines de semana o ayúdanos con el mantenimiento de los sensores inteligentes.</p>
+                <ul class="donar-list">
+                    <li>Reforestación en campo</li>
+                    <li>Mantenimiento técnico</li>
+                    <li>Educación ambiental</li>
+                </ul>
+                <button class="donar-btn">Ser Voluntario</button>
+            </div>
+
+            <div class="donar-card destacado">
+                <div class="donar-icon">🌲</div>
+                <h3>Adopta un Oyamel</h3>
+                <p>Con una aportación única, cubres el costo de sustrato, bolsa y cuidados de un árbol durante sus primeros 3 años de vida.</p>
+                <div class="precio">$250 MXN</div>
+                <p style="font-size: 0.8rem; margin-top: 5px;">Recibirás un certificado con la ubicación GPS de tu árbol.</p>
+                <button class="donar-btn principal">Adoptar Ahora</button>
+            </div>
+
+            <div class="donar-card">
+                <div class="donar-icon">🛠️</div>
+                <h3>Donación en Especie</h3>
+                <p>Siempre necesitamos herramientas para que nuestros brigadistas realicen su labor de forma segura y eficiente.</p>
+                <ul class="donar-list">
+                    <li>Picos y palas</li>
+                    <li>Cámaras de vigilancia</li>
+                    <li>Componentes electrónicos</li>
+                </ul>
+                <button class="donar-btn">Ver Lista de Necesidades</button>
+            </div>
+        </div>
+
+        <div class="banco-info">
+            <h3>Información para Transferencia Directa</h3>
+            <p><strong>Banco:</strong> Vivero Comunitario La Primavera S.C.</p>
+            <p><strong>CLAVE:</strong> 012 180 0000 0000 0000</p>
+            <p><strong>Concepto:</strong> Donativo Forestal [Tu Nombre]</p>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- ESTILOS PARA LA SECCIÓN DE APOYO --- */
+.donar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 50px;
+}
+
+.donar-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 35px 25px;
+    border-radius: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+}
+
+.donar-card.destacado {
+    background: rgba(74, 120, 86, 0.2);
+    border: 2px solid #c4a55d;
+    transform: scale(1.05);
+}
+
+.donar-card:hover {
+    transform: translateY(-10px);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.donar-icon {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+}
+
+.donar-card h3 {
+    color: #c4a55d;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+.donar-list {
+    text-align: left;
+    margin: 20px 0;
+    padding-left: 20px;
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.precio {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    margin: 15px 0;
+}
+
+.donar-btn {
+    margin-top: auto;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid #c4a55d;
+    color: #c4a55d;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.donar-btn.principal {
+    background: #c4a55d;
+    color: white;
+    border: none;
+}
+
+.donar-btn:hover {
+    background: #c4a55d;
+    color: white;
+    box-shadow: 0 5px 15px rgba(196, 165, 93, 0.3);
+}
+
+.banco-info {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px dashed #4a7856;
+}
+
+.banco-info h3 {
+    margin-top: 0;
+    color: #c4a55d;
+}
+
+@media (max-width: 768px) {
+    .donar-card.destacado {
+        transform: scale(1);
+    }
+}
+</style>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab historia" onclick="activarPestaña('panelHistoria', this)">Historia</button>
+            <button class="nav-tab timeline" onclick="activarPestaña('panelTimeline', this)">Línea del Tiempo</button>
+            <button class="nav-tab testimonios" onclick="activarPestaña('panelTestimonios', this)">Testimonios</button>
+            <button class="nav-tab donar" onclick="activarPestaña('donar', 'panelDonar', this)">Apoyar</button>
+        </nav>
+    </div>
+
+    <script>
+        function activarPestaña(idPanel, boton) {
+            const container = document.getElementById('mainContainer');
+            const paneles = document.querySelectorAll('.content-panel-overlay');
+            const botones = document.querySelectorAll('.nav-tab');
+
+            botones.forEach(b => b.classList.remove('active'));
+            paneles.forEach(p => p.classList.remove('show'));
+
+            boton.classList.add('active');
+            document.getElementById(idPanel).classList.add('show');
+            container.classList.add('hide-hero');
+        }
+    </script>
+</body>
+</html>
